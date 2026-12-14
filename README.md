@@ -5,7 +5,6 @@ I wrote the economics section of my capstone poster, so after the project I rebu
 ## Files
 
 - `npv_calculator.xlsx`: the model (Inputs, DCF, FCI build-up, Results)
-- `validate_npv.py`: a Python script I use to recompute the DCF, equipment costs, IRR, and sensitivities, and compare them with the workbook
 
 ## My inputs
 
@@ -35,8 +34,6 @@ These are the values from our report, and they are the defaults in the workbook:
 
 ## How well it matches our report
 
-All 9 headline checks pass at 0.1% tolerance, and every per-year cash flow and present value for years 0 to 12 matches our printed table. My Python check runs 120 comparisons with 0 failures.
-
 | Check value | Our report | My workbook |
 |---|---|---|
 | NPV | $134.074719M | $134.074719M |
@@ -60,4 +57,4 @@ Also, our FCI of about $6M is low for a 40,000 MT/yr plant. That small capital b
 
 ## How I reuse it
 
-I only change the yellow cells on Inputs: FCI, gross profit, tax rate, discount rate, operating life, construction years, the MACRS rates, and the capital spend schedule. The check block at the bottom of the DCF sheet compares against our capstone report, so when I change inputs for another project those flags will show FAIL. That is correct. They test whether I reproduced our report, not whether the model works. My Python script checks the model itself with whatever inputs are in the workbook.
+I only change the yellow cells on Inputs: FCI, gross profit, tax rate, discount rate, operating life, construction years, the MACRS rates, and the capital spend schedule. The check block at the bottom of the DCF sheet compares against our capstone report, so when I change inputs for another project those flags will show FAIL. That is correct. They test whether I reproduced our report, not whether the model works.
