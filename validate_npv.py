@@ -1,19 +1,7 @@
-"""Independent Python cross-check of capstone_npv_calculator.xlsx.
-
-Reads the inputs straight from the workbook's Inputs sheet, recomputes the
-full DCF table, equipment costs, IRR and sensitivities from first principles
-in Python, recalculates the workbook with LibreOffice, and compares:
-  (a) each Excel value against the Python reference (tolerance 0.01%);
-  (b) each Excel value against the report's printed values (tolerance 0.1%,
-      because the report's printed values are rounded);
-  (c) the workbook's own PASS/FAIL flags in the DCF check block.
-Prints PASS/FAIL per check.
-
-Report source: CENG 124B final report, Group B07, SPR 2026 — economics p.19,
-fixed-capital method p.40, equipment table and NPV table pp.41-42.
-
-Usage:  python3 validate_npv.py [path/to/capstone_npv_calculator.xlsx]
-"""
+# Check my NPV workbook.
+# I recompute the DCF, equipment costs, IRR, and sensitivities in
+# Python and compare with Excel and with our capstone report values.
+# Usage: python3 validate_npv.py [path/to/npv_calculator.xlsx]
 import math
 import os
 import subprocess
@@ -23,9 +11,9 @@ import tempfile
 import openpyxl
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-XLSX = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "capstone_npv_calculator.xlsx")
+XLSX = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "npv_calculator.xlsx")
 
-# ------------------------------------------------------------------ inputs
+# inputs
 wb_in = openpyxl.load_workbook(XLSX, data_only=True)
 inp = wb_in["Inputs"]
 FCI = inp["B4"].value
@@ -38,7 +26,7 @@ MACRS = [inp.cell(row=13 + i, column=3).value for i in range(6)]
 SPEND = {int(inp.cell(row=22 + i, column=2).value): inp.cell(row=22 + i, column=3).value
          for i in range(5)}
 
-# ------------------------------------------------------- Python reference
+# Python reference
 YEARS = list(range(0, 21))  # DCF table runs years 0..20
 
 def dcf_series(gp_annual):
@@ -148,7 +136,7 @@ py_checks = {
     "Breakeven year": breakeven,
 }
 
-# ------------------------------------------- recalculate workbook (LibreOffice)
+# recalculate workbook (LibreOffice)
 tmpdir = tempfile.mkdtemp(prefix="npv_recalc_")
 profile = os.path.join(tmpdir, "lo_profile")
 cmd = ["soffice", "--headless", "--norestore",
@@ -167,7 +155,7 @@ dc = wb_xl["DCF"]
 fc = wb_xl["FCI build-up"]
 rs = wb_xl["Results"]
 
-# ------------------------------------------------------------------- compare
+# compare
 REL_PY = 0.0001   # 0.01% Excel-vs-Python
 REL_REP = 0.001   # 0.1%  Excel-vs-report (printed values are rounded)
 npass = nfail = 0
@@ -266,6 +254,6 @@ print(f"NPV at 8/10/12/14/16%: " + ", ".join(f"{npv_at_rate(rt):.2f}" for rt in 
 print(f"NPV at 90%/110% gross profit: {npv_at_gp(0.9):.4f} / {npv_at_gp(1.1):.4f} MM$")
 print(f"{npass} passed, {nfail} failed")
 if nfail == 0:
-    print("ALL CHECKS PASSED — Excel, Python and the report agree.")
+    print("ALL CHECKS PASSED: Excel, Python and the report agree.")
     sys.exit(0)
 sys.exit(1)
